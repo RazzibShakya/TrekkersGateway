@@ -36,6 +36,13 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local JSON "database" files (record-keeping only, not for source control)
+/data/bookings.json
+/data/contact-messages.json
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Claude Code local (per-developer) settings — not shared
+.claude/settings.local.json

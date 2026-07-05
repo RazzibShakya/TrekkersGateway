@@ -24,3 +24,291 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* ---- Mountain hero scene ---- */
+
+/* One-directional wind drift, not a pendulum bounce — real clouds don't
+   reverse. Range is in vw so it fully clears the viewport on both ends;
+   overflow-hidden on the hero hides the off-screen reset. */
+@keyframes cloud-drift-a {
+  from {
+    transform: translateX(-30vw);
+  }
+  to {
+    transform: translateX(65vw);
+  }
+}
+
+@keyframes cloud-drift-b {
+  from {
+    transform: translateX(-45vw);
+  }
+  to {
+    transform: translateX(75vw);
+  }
+}
+
+@keyframes cloud-drift-c {
+  from {
+    transform: translateX(-20vw);
+  }
+  to {
+    transform: translateX(55vw);
+  }
+}
+
+/* Irregular stops instead of a symmetric sine pulse — reads as
+   atmospheric shimmer/scintillation rather than a mechanical breathe. */
+@keyframes sun-glow {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  21% {
+    opacity: 0.72;
+    transform: scale(1.04);
+  }
+  38% {
+    opacity: 0.6;
+    transform: scale(0.98);
+  }
+  57% {
+    opacity: 0.85;
+    transform: scale(1.08);
+  }
+  76% {
+    opacity: 0.66;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+}
+
+@keyframes fade-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-cloud-a {
+  animation: cloud-drift-a 150s linear infinite;
+}
+
+.animate-cloud-b {
+  animation: cloud-drift-b 210s linear infinite;
+  animation-delay: -60s;
+}
+
+.animate-cloud-c {
+  animation: cloud-drift-c 120s linear infinite;
+  animation-delay: -35s;
+}
+
+.animate-sun-glow {
+  animation: sun-glow 9s ease-in-out infinite;
+}
+
+@keyframes bounce-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(8px);
+  }
+}
+
+.animate-bounce-soft {
+  animation: bounce-soft 2s ease-in-out infinite;
+}
+
+/* Classic idle Ken Burns: a slow, continuous zoom on the hero photo only.
+   1.045 over 40s read as nearly static — widened to 1.09 and shortened to
+   30s so the drift is clearly perceptible without feeling hurried; still
+   composes cleanly with the separate scroll-linked push in ParallaxPhoto,
+   since that's applied to the wrapper, not the image itself. */
+@keyframes ken-burns-idle {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.09);
+  }
+}
+
+.animate-ken-burns {
+  animation: ken-burns-idle 30s ease-in-out infinite;
+}
+
+.fade-slide-up {
+  animation: fade-slide-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Booking-confirmation success mark: a single settle-in pop (with a slight
+   overshoot to read as "success", not a loop) for the icon, and a shorter
+   delayed fade/rise for the checkmark stroke inside it. */
+@keyframes check-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes check-stroke-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-check-pop {
+  animation: check-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.animate-check-stroke {
+  animation: check-stroke-in 0.35s ease-out 0.25s both;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.parallax-layer {
+  will-change: transform;
+}
+
+/* Route-level transition: the page content re-mounts (keyed on router.asPath
+   in Layout) on every navigation and plays this short settle-in once. Kept
+   quick — this must never read as blocking the navigation itself. */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-transition {
+  animation: page-enter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* A traveler sub-form entering the booking form when group size grows.
+   Entrance-only by design: React unmounts removed entries immediately, and
+   staging a delayed-removal just to play an exit transition wasn't worth
+   the extra state plumbing for a form array that only grows/shrinks by one. */
+@keyframes traveler-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-traveler-enter {
+  animation: traveler-enter 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Inline field-validation messages — fade/settle in rather than popping
+   into layout instantly. */
+@keyframes field-error-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-field-error {
+  animation: field-error-in 180ms ease-out both;
+}
+
+/* Gallery lightbox: backdrop fades, the photo itself settles in with a
+   slight scale-up so it reads as "coming toward you", not just appearing. */
+@keyframes lightbox-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lightbox-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-lightbox-fade-in {
+  animation: lightbox-fade-in 200ms ease-out both;
+}
+
+.animate-lightbox-scale-in {
+  animation: lightbox-scale-in 250ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Respect reduced-motion: kill loops/parallax, keep entrances near-instant */
+@media (prefers-reduced-motion: reduce) {
+  .animate-cloud-a,
+  .animate-cloud-b,
+  .animate-cloud-c,
+  .animate-sun-glow,
+  .animate-bounce-soft,
+  .animate-ken-burns {
+    animation: none !important;
+  }
+
+  .fade-slide-up,
+  .reveal,
+  .animate-check-pop,
+  .animate-check-stroke,
+  .page-transition,
+  .animate-traveler-enter,
+  .animate-field-error,
+  .animate-lightbox-fade-in,
+  .animate-lightbox-scale-in {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .parallax-layer {
+    transform: none !important;
+  }
+}
